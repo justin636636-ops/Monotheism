@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Monotheism-260713-1531</title>
+  <link rel="stylesheet" href="src/styles.css?v=mobile-quick-jump-v1">
+</head>
+<body data-language="en">
+  <main class="app-shell">
+    <header class="topbar">
+      <section class="top-info-panel" aria-label="Game information" data-aria-zh="游戏信息" data-aria-en="Game information">
+        <div class="toolbar" aria-label="Game controls" data-aria-zh="游戏控制" data-aria-en="Game controls">
+          <div class="new-game-control">
+            <button id="newGameBtn" class="primary" type="button" aria-expanded="false" aria-controls="newGameMenu" data-ui-zh="新游戏" data-ui-en="New game">New game</button>
+            <section id="newGameMenu" class="new-game-menu" aria-label="New game settings" data-aria-zh="新游戏设置" data-aria-en="New game settings" hidden>
+              <label>
+                <span class="bi-label" data-ui-zh="皈依者" data-ui-en="Worshiper set">Worshiper set</span>
+                <select id="setSelect">
+                  <option value="haruspex" data-option-zh="经文占卜师（1 张）" data-option-en="Haruspex (1 card)">Haruspex (1 card)</option>
+                  <option value="pretender" data-option-zh="自神僭称者（1 张）" data-option-en="Autotheistic Pretender (1 card)">Autotheistic Pretender (1 card)</option>
+                  <option value="monks" data-option-zh="三位僧侣（3 张：米扎鲁、基卡扎鲁、伊瓦扎鲁）" data-option-en="Three Monks (3 cards)">Three Monks (3 cards)</option>
+                  <option value="poet" data-option-zh="诗人与灵魂向导（2 张）" data-option-en="Poet + Spirit Guide (2 cards)">Poet + Spirit Guide (2 cards)</option>
+                </select>
+              </label>
+              <label>
+                <span class="bi-label" data-ui-zh="语言" data-ui-en="Language">Language</span>
+                <select id="languageSelect">
+                  <option value="en" data-option-zh="英语" data-option-en="English">English</option>
+                  <option value="bilingual" data-option-zh="中英" data-option-en="Chinese + English">Chinese + English</option>
+                </select>
+              </label>
+              <label>
+                <span class="bi-label" data-ui-zh="随机种子" data-ui-en="Seed">Seed</span>
+                <input id="seedInput" type="number" inputmode="numeric" min="1" max="4294967295" step="1" placeholder="Random" data-placeholder-zh="随机" data-placeholder-en="Random">
+              </label>
+              <button id="newGameConfirmBtn" class="primary" type="button" data-ui-zh="开始新游戏" data-ui-en="Start new game">Start new game</button>
+              <section class="progress-file-actions" aria-labelledby="progressFileTitle">
+                <h2 id="progressFileTitle" data-ui-zh="进度文件" data-ui-en="Save file">Save file</h2>
+                <div>
+                  <button id="exportProgressBtn" type="button" data-ui-zh="导出当前进度" data-ui-en="Export progress">Export progress</button>
+                  <button id="restoreProgressBtn" type="button" data-ui-zh="恢复进度" data-ui-en="Restore progress">Restore progress</button>
+                </div>
+                <input id="progressFileInput" type="file" accept=".json,application/json" hidden>
+                <p id="progressFileStatus" class="progress-file-status" role="status" aria-live="polite"></p>
+              </section>
+            </section>
+          </div>
+          <button id="undoBtn" data-ui-zh="撤销" data-ui-en="Undo">Undo</button>
+        </div>
+
+        <section class="status-strip" aria-label="Game status" data-aria-zh="游戏状态" data-aria-en="Game status">
+          <div id="result" class="result" hidden></div>
+          <section class="status-grid">
+            <div><span data-ui-zh="回合" data-ui-en="Turn">Turn</span><strong id="turn">1</strong></div>
+            <div><span data-ui-zh="牌堆" data-ui-en="Deck">Deck</span><strong id="deckCount">0</strong></div>
+            <div><span data-ui-zh="神祇" data-ui-en="Gods">Gods</span><strong id="godCount">0</strong></div>
+            <div><span data-ui-zh="皈依者" data-ui-en="Worshipers">Worshipers</span><strong id="worshiperCount">0</strong></div>
+          </section>
+        </section>
+
+        <nav class="info-launchers" aria-label="Game details" data-aria-zh="游戏详情" data-aria-en="Game details">
+          <button id="worshipersSummaryBtn" class="info-launcher" type="button" data-info-dialog="worshipersDialog">
+            <span data-ui-zh="皈依者" data-ui-en="Worshipers">Worshipers</span>
+            <strong id="worshiperSummaryCount">0</strong>
+            <small id="worshiperSummaryDetail" class="info-launcher-detail"></small>
+          </button>
+          <button id="consumedSummaryBtn" class="info-launcher" type="button" data-info-dialog="consumedDialog">
+            <span data-ui-zh="已吞噬牌" data-ui-en="Consumed">Consumed</span>
+            <strong id="consumedCount">0</strong>
+            <small id="consumedSummaryDetail" class="info-launcher-detail"></small>
+          </button>
+          <button id="logSummaryBtn" class="info-launcher" type="button" data-info-dialog="logDialog">
+            <span data-ui-zh="日志" data-ui-en="Log">Log</span>
+            <strong id="logSummaryCount">0</strong>
+            <small id="logSummaryDetail" class="info-launcher-detail"></small>
+          </button>
+        </nav>
+      </section>
+    </header>
+
+    <section class="game-board" aria-label="Game board" data-aria-zh="游戏工作台" data-aria-en="Game board">
+      <section class="table" aria-label="Table" data-aria-zh="牌桌" data-aria-en="Table">
+        <section class="hand-zone" aria-label="Main deck" data-aria-zh="主牌堆" data-aria-en="Main deck">
+          <div id="topCard" class="top-card-wrap"></div>
+          <ol id="deckStack" class="deck-stack" aria-label="Remaining cards" data-aria-zh="后续牌" data-aria-en="Remaining cards"></ol>
+        </section>
+      </section>
+
+      <aside class="side-panel" aria-label="Current action" data-aria-zh="当前操作" data-aria-en="Current action">
+        <section class="action-zone" aria-label="Current action" data-aria-zh="当前操作" data-aria-en="Current action">
+          <div class="zone-title action-zone-title">
+            <div class="action-heading">
+              <span id="actionTitle" class="action-title">Submerge preview</span>
+              <div id="submergeCounts" class="submerge-counts" aria-label="Submerge value" data-aria-zh="下潜张数" data-aria-en="Submerge value"></div>
+            </div>
+            <small id="submergeHint">Waiting for a submerge value</small>
+          </div>
+          <section id="choices" class="action-choices" hidden></section>
+          <ol id="submergePreview" class="submerge-preview"></ol>
+        </section>
+      </aside>
+    </section>
+
+    <footer class="footer">
+      <span id="sourceNote">Personal PnP aid. Do not publish without permission.</span>
+      <span>
+        Source:
+        <a href="https://frankbrowncloud.com/monotheism/">Frank Brown Cloud</a>
+        ·
+        <a href="https://boardgamegeek.com/thread/3186311/wip-monotheism-2024-in-hand-game-design-contest-co">BGG thread</a>
+      </span>
+    </footer>
+  </main>
+
+  <nav id="quickJumpControls" class="quick-jump-controls" aria-label="Quick page navigation" data-aria-zh="页面快速导航" data-aria-en="Quick page navigation">
+    <button class="quick-jump-button" type="button" data-quick-jump="top" aria-label="Jump to page top" data-aria-zh="跳到页面顶部" data-aria-en="Jump to page top">
+      <span class="quick-jump-icon quick-jump-icon-up" aria-hidden="true"></span>
+    </button>
+    <button class="quick-jump-button" type="button" data-quick-jump="middle" aria-label="Jump to page middle" data-aria-zh="跳到页面中部" data-aria-en="Jump to page middle">
+      <span class="quick-jump-icon quick-jump-icon-middle" aria-hidden="true"></span>
+    </button>
+    <button class="quick-jump-button" type="button" data-quick-jump="bottom" aria-label="Jump to page bottom" data-aria-zh="跳到页面底部" data-aria-en="Jump to page bottom">
+      <span class="quick-jump-icon quick-jump-icon-down" aria-hidden="true"></span>
+    </button>
+  </nav>
+
+  <dialog id="worshipersDialog" class="info-dialog" aria-labelledby="worshipersDialogTitle">
+    <div class="info-dialog-shell">
+      <header class="info-dialog-header">
+        <h2 id="worshipersDialogTitle" data-ui-zh="皈依者" data-ui-en="Worshipers">Worshipers</h2>
+        <button type="button" class="info-dialog-close" data-info-dialog-close data-ui-zh="关闭" data-ui-en="Close">Close</button>
+      </header>
+      <div class="info-dialog-body">
+        <section class="worshiper-strip">
+          <h2 data-ui-zh="皈依者" data-ui-en="Worshipers">Worshipers</h2>
+          <ul id="worshipers" class="worshipers"></ul>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="consumedDialog" class="info-dialog" aria-labelledby="consumedDialogTitle">
+    <div class="info-dialog-shell">
+      <header class="info-dialog-header">
+        <h2 id="consumedDialogTitle" data-ui-zh="已吞噬牌" data-ui-en="Consumed cards">Consumed cards</h2>
+        <button type="button" class="info-dialog-close" data-info-dialog-close data-ui-zh="关闭" data-ui-en="Close">Close</button>
+      </header>
+      <div class="info-dialog-body">
+        <section class="consumed-zone" aria-label="Consumed cards" data-aria-zh="已吞噬牌" data-aria-en="Consumed cards">
+          <div class="zone-title">
+            <span data-ui-zh="已移出游戏" data-ui-en="Removed from play">Removed from play</span>
+          </div>
+          <ul id="consumed" class="consumed"></ul>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="logDialog" class="info-dialog" aria-labelledby="logDialogTitle">
+    <div class="info-dialog-shell">
+      <header class="info-dialog-header">
+        <h2 id="logDialogTitle" data-ui-zh="日志" data-ui-en="Log">Log</h2>
+        <button type="button" class="info-dialog-close" data-info-dialog-close data-ui-zh="关闭" data-ui-en="Close">Close</button>
+      </header>
+      <div class="info-dialog-body">
+        <section class="log-zone" aria-label="Log" data-aria-zh="日志" data-aria-en="Log">
+          <div class="zone-title">
+            <span data-ui-zh="最新记录在上方" data-ui-en="Latest entries above">Latest entries above</span>
+          </div>
+          <ol id="log" class="log"></ol>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="restoreProgressDialog" class="restore-progress-dialog" aria-labelledby="restoreProgressTitle">
+    <form method="dialog" class="restore-progress-shell">
+      <header>
+        <h2 id="restoreProgressTitle" data-ui-zh="确认恢复进度" data-ui-en="Confirm restore">Confirm restore</h2>
+        <p data-ui-zh="恢复后将完整替换当前游戏及撤销记录。" data-ui-en="This replaces the current game and its undo history.">This replaces the current game and its undo history.</p>
+      </header>
+      <dl class="restore-progress-summary">
+        <div><dt data-ui-zh="皈依者" data-ui-en="Worshipers">Worshipers</dt><dd id="restoreSummarySet"></dd></div>
+        <div><dt data-ui-zh="回合" data-ui-en="Turn">Turn</dt><dd id="restoreSummaryTurn"></dd></div>
+        <div><dt data-ui-zh="牌堆" data-ui-en="Deck">Deck</dt><dd id="restoreSummaryDeck"></dd></div>
+        <div><dt data-ui-zh="神祇 / 皈依者" data-ui-en="Gods / Worshipers">Gods / Worshipers</dt><dd id="restoreSummaryCards"></dd></div>
+        <div><dt data-ui-zh="当前阶段" data-ui-en="Current phase">Current phase</dt><dd id="restoreSummaryPhase"></dd></div>
+        <div><dt data-ui-zh="导出时间" data-ui-en="Exported">Exported</dt><dd id="restoreSummaryTime"></dd></div>
+      </dl>
+      <div class="restore-progress-buttons">
+        <button id="restoreProgressCancelBtn" type="button" data-ui-zh="取消" data-ui-en="Cancel">Cancel</button>
+        <button id="restoreProgressConfirmBtn" class="primary" type="button" data-ui-zh="确认恢复" data-ui-en="Restore">Restore</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="cardDetailDialog" class="card-detail-dialog" aria-labelledby="cardDetailTitle">
+    <div class="card-detail-shell">
+      <button id="cardDetailClose" class="card-detail-close" type="button" autofocus>
+        <span data-ui-zh="关闭" data-ui-en="Close">Close</span>
+      </button>
+      <div class="card-detail-media">
+        <img id="cardDetailImage" alt="" draggable="false">
+      </div>
+      <section class="card-detail-copy">
+        <header>
+          <h2 id="cardDetailTitle"></h2>
+          <p id="cardDetailMeta" class="card-detail-meta"></p>
+        </header>
+        <div id="cardDetailEffects" class="card-detail-effects"></div>
+      </section>
+    </div>
+  </dialog>
+
+  <script src="src/game.js?v=pretender-copy-v1"></script>
+  <script src="src/motion.js?v=card-motion-v2"></script>
+  <script src="src/app.js?v=mobile-quick-jump-v1"></script>
+</body>
+</html>
